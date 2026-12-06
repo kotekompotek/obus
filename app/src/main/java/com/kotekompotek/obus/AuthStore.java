@@ -71,7 +71,7 @@ public final class AuthStore {
         String shortToken = getShortToken();
         String phone = getPhone();
         if (shortToken == null || shortToken.isEmpty()) return null;
-        if (phone == null || phone.isEmpty() || shortToken.contains("_")) return shortToken;
+        if (phone == null || phone.isEmpty() || shortToken.endsWith("_" + phone)) return shortToken;
         return shortToken + "_" + phone;
     }
 
