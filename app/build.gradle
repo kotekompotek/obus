@@ -1,0 +1,74 @@
+plugins {
+    id 'com.android.application'
+}
+
+def updateRepository = (System.getenv('UPDATE_REPOSITORY') ?: project.findProperty('UPDATE_REPOSITORY') ?: 'kotekompotek/obus').toString()
+def releaseVersionCode = (System.getenv('VERSION_CODE') ?: project.findProperty('VERSION_CODE') ?: '1').toString().toInteger()
+def releaseVersionName = (System.getenv('VERSION_NAME') ?: project.findProperty('VERSION_NAME') ?: '1.0').toString()
+
+android {
+    namespace 'com.kotekompotek.obus'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.kotekompotek.obus'
+        minSdk 26
+        targetSdk 34
+        versionCode releaseVersionCode
+        versionName releaseVersionName
+        buildConfigField 'String', 'UPDATE_REPOSITORY', "\"${updateRepository}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('SIGNING_KEYSTORE') ?: project.findProperty('SIGNING_KEYSTORE')
+            if (keystorePath != null) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('SIGNING_STORE_PASSWORD') ?: project.findProperty('SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('SIGNING_KEY_ALIAS') ?: project.findProperty('SIGNING_KEY_ALIAS')
+                keyPassword System.getenv('SIGNING_KEY_PASSWORD') ?: project.findProperty('SIGNING_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if ((System.getenv('SIGNING_KEYSTORE') ?: project.findProperty('SIGNING_KEYSTORE')) != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+}
+
+dependencies {
+    implementation 'io.grpc:grpc-okhttp:1.62.2'
+    implementation 'io.grpc:grpc-protobuf:1.62.2'
+    implementation 'io.grpc:grpc-stub:1.62.2'
+    implementation 'com.google.protobuf:protobuf-java:3.25.3'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:aidl:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+    implementation 'androidx.core:core:1.12.0'
+}
