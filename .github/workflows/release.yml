@@ -1,4 +1,4 @@
-name: Release APK
+name: Release OBus installer
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Decode release keystore
+      - name: Decode installer release keystore
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
@@ -66,26 +66,31 @@ jobs:
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Building $VERSION_NAME ($VERSION_CODE)"
 
-      - name: Build signed release APK
+      - name: Build signed installer and patch bundle
         env:
           SIGNING_KEYSTORE: ${{ runner.temp }}/release.keystore
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: bash ./gradlew assembleRelease --no-daemon
+          INSTALLER_VERSION_NAME: ${{ env.VERSION_NAME }}
+          INSTALLER_VERSION_CODE: ${{ env.VERSION_CODE }}
+        run: bash ./gradlew :installer:assembleRelease :installer:packagePatchBundle --no-daemon
 
-      - name: Rename APK
+      - name: Prepare release artifacts
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/obus-${{ steps.version.outputs.version_name }}-${{ steps.version.outputs.version_code }}.apk"
+          cp installer/build/outputs/apk/release/installer-release.apk dist/obus-installer.apk
+          cp build/dist/obus-patch.zip dist/obus-patch.zip
           ls -lh dist
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.release_tag }}
-          name: OBus ${{ steps.version.outputs.version_name }} (${{ steps.version.outputs.version_code }})
-          files: dist/*.apk
+          name: OBus Installer ${{ steps.version.outputs.version_name }} (${{ steps.version.outputs.version_code }})
+          files: |
+            dist/obus-installer.apk
+            dist/obus-patch.zip
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

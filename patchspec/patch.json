@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "patchVersion": 1,
+  "minInstallerVersion": 1,
+  "sourcePackage": "kz.onay",
+  "targetPackage": "com.kotekompotek.obus",
+  "replacedInitializer": "androidx.profileinstaller.ProfileInstallerInitializer",
+  "initializerClass": "com.kotekompotek.obus.ObusInitializer",
+  "rewriteAuthorities": true,
+  "payloadSha256": "",
+  "targets": [
+    {
+      "package": "kz.onay",
+      "versionName": "3.6.5",
+      "versionCode": 23310,
+      "minSdk": 24,
+      "targetSdk": 36,
+      "splits": [
+        {"name": "base.apk", "role": "base", "size": 157873463},
+        {"name": "split_config.arm64_v8a.apk", "role": "abi", "size": 21694862},
+        {"name": "split_config.xxhdpi.apk", "role": "density", "size": 4643570}
+      ]
+    }
+  ]
+}
